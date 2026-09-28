@@ -1,63 +1,85 @@
-# PortSoft v0.3
+# PortSoft Specifications v0.4
 
-## BASIC RULES
+## PortSoft Basic Rules
 
 1) Portable independent software is preferred.
+2) Directory Structure: `portsoft/arch/program`
 
-2) Directory Structure: `/PORTSOFT_FOLDER / ARCHI_FOLDERS / program_folder`
+`portsoft` - Main portsoft directory\
+`arch` - Software architecture, for example x86/x86_64/amd64/arm64/aarch64/script/other...\
+`program` - Directory with a specific program, for example ChimbaBench\
+`HOME` - the user's home directory (e.g. /home/username)
 
-`PORTSOFT_FOLDER` - Main folder.
+* User side "portsoft":\
+`Path: HOME/portsoft`\
+`Owner and rights: Not specified`
 
-`ARCHI_FOLDER` - Software "categories", for example x86/x86_64/script/other.
-
-`program_folder` - Folder with a specific program, for example ChimbaBench.
-
-### SYSTEM
-
-* System side PORTSOFT_FOLDER and ARCHI_FOLDER:\
+* System side "portsoft":\
 `Path: /portsoft`\
-`Path: /portsoft/ARCHI_FOLDER`\
 `Rights: 755 (root read/write, others read-only)`\
 `Owner-group: root:root`
 
-* System side "program_folder":\
-`Path: /portsoft/ARCHI_FOLDER/program_folder`\
-`Rights: 755`\
-`Owner-group: root:root`\
-`!!! At the discretion of the software developer/packer, it is possible to set other access rights to the application directory, or internal directories if necessary.`
+* System side "program":\
+`Path: /portsoft/arch/program`\
+`Owner and rights*: root:root 755`\
+`* - At the discretion of the software developer/packer, it is possible to set other access rights to the application directory, or internal directories if necessary.`
 
-### USER
+## System Integration Directory
 
-* User side PORTSOFT_FOLDER and ARCHI_FOLDER:\
-`Path: /home/USERNAME/portsoft`\
-`Path: /home/USERNAME/portsoft/ARCHI_FOLDER`\
-`Path: /home/USERNAME/portsoft/ARCHI_FOLDER/program_folder`\
-`Owner and rights: Not specified`
+This section describes the unified integration catalog, which brings together catalogs scattered throughout the system, making them easier to access and work with.
 
-### Examples
+- Directory: `portsoft/integration`
 
-* Folder for x86 (32-bit) software:\
-`/portsoft/x86`
+Note 1: Instead of directories, symbolic links to system directories can be used.\
+Note 2: The example shows the standard directory paths used by default in most Linux distributions.\
+Note 3: Environment variables like XDG_CONFIG_HOME/XDG_DATA_HOME can be used to determine the actual location of system directories if the default paths have been changed in the operating system.
 
-* Folder for x86_64 (64 bit) software:\
-`/portsoft/x86_64`\
-`/portsoft/x86_64/ChimbaBench_v26_Linux_x64/ChimbaBench.exec`
+Integration directory structure (USER):\
 
-* Folder for scripts and software without executable binaries:\
+Format: `| DirectoryName (link to) |`
+
+- desktop-directories (HOME/.local/share/desktop-directories)
+- applications (HOME/.local/share/applications)
+- autostart (HOME/.config/autostart)
+- menus (HOME/.config/menus)
+- icons (HOME/.local/share/icons)
+- fonts (HOME/.fonts)`*`
+- themes (HOME/.themes)`*`
+- mime (HOME/.local/share/mime)
+- bin (HOME/.local/bin)
+
+`* - The "HOME/.local/share/fonts" and "HOME/.local/share/themes" directories are not supported by all desktop environments, so they can only be used if they exist and are working.`
+
+Integration directory structure (SYSTEM):
+
+- desktop-directories (/usr/share/desktop-directories)
+- applications (/usr/share/applications)
+- autostart (/etc/xdg/autostart)
+- menus (/etc/xdg/menus)
+- icons (/usr/share/icons)
+- fonts (/usr/share/fonts)
+- themes (/usr/share/themes)
+- mime (/usr/share/mime)
+- bin (/usr/bin)
+
+## Examples
+
+* Directory for scripts and software without executable binaries:\
 `/portsoft/script`\
 `/portsoft/script/python_thing/main.py`\
 `/portsoft/script/bash_thing/change_bg.sh`
 
-* Folder for other non-software things:\
+* Directory for other non-software things:\
 `/portsoft/other`\
 `/portsoft/other/very_nice_icon_pack_v11/purple/some_purple_icons.png`
 
-* Folder for other architectures (must be created by the distribution developer for a specific platform):\
-`/portsoft/armhf`\
-`/portsoft/arm64`\
-`/portsoft/riscv`\
-...
+## Changelog
+`-= v0.4 - 2026 =-`\
+ Refactoring.\
+ Added "System Integration Directory".
 
-## Changelog:
-`-= v0.3 =-`\
+`-= v0.3 - 2025 =-`\
  Removed ".local" from portsoft user directory path, the dot could cause problems with some applications.
+
+## Authors
+Андрей Цымбалов (Chimbal)

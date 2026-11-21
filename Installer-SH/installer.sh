@@ -125,9 +125,15 @@ ISHSettingsFile="ish-settings"
  ### Archive packaging parameters (installer.sh -arcpack / -ap) ###
  ### ---------------------------------------------------------- ###
  
- # Use 7-Zip for better compression.
- # Tar.xz - for maximum compatibility.
+ # TarXZ (tar.xz) is the default, recommended compression format.
 Archive_Format="TarXZ" # "SZip" / "TarXZ"
+ # SZip (7-Zip) – This compression format can be more efficient, but the archiving tool must be included in the installation package.
+ # The 7-Zip format should only be used when there is a significant difference in compression strength. In other cases, TarXZ should be used.
+ # WARNING! To use the 7-Zip (SZip) format, you must place the archiver files into the "installer-data/tools/7zip/" directory.
+ # 7zz-bsd  - 64-bit version for FreeBSD
+ # 7zzs     - 64-bit version for Linux
+ # 7zzs-x86 - 32-bit version for Linux
+
 
  # Larger size - better compression and more RAM required for unpacking
  #  (256 dictionary requires 256+ MB of RAM for unpacking)

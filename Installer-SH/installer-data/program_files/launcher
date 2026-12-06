@@ -16,13 +16,17 @@ PathToScript="$( dirname "$(readlink -f "$0")")"; exit_code="0"
 ## THESE VARIABLES NEED TO BE CONFIGURED ##
 ## ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ##
 ProgramFolder="$PathToScript/program"          # Path to the program directory
-ExeFolder="$ProgramFolder/bin"                 # Path to the directory with executable files
-Executable="$ExeFolder/ExeFile"                # Main executable file
+ExeFolderPath="bin"                            # Path to the directory with executable files
+ExecutableName="ExeFile"                       # Main executable file name
 ExtraLibsFolder64="$PathToScript/libs64"       # Extra libraries
 ExtraLibsFolder32="$PathToScript/libs32"       # Extra libraries for 32-bit OS
 ExtraLibsArch="x64"                            # Default extra libraries arch...
 DefaultUserDataFolder="$PathToScript/userdata" # Default path to the User Data
 UserDataFolder="$DefaultUserDataFolder"
+
+if [ "$ExeFolderPath" != "" ]; then ExeFolder="$ProgramFolder/$ExeFolderPath"
+else ExeFolder="$ProgramFolder"; fi
+Executable="$ExeFolder/$ExecutableName"
 
 if [ "$MultiArch" == "true" ]; then
 	OS=$(uname -s)

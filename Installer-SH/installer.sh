@@ -57,7 +57,12 @@ function _INSTALLER_SETTINGS() { # -= (2) =-
 	# WARNING! Do not use special characters or spaces here!
 	# WARNING! Don't use capital letters unless necessary!
 	Unique_App_Base_Name="installer-sh"               #=> UNIQUE_APP_BASENAME
-	Unique_App_Folder_Name="$Unique_App_Base_Name-29" #=> UNIQUE_APP_FOLDER_NAME
+	Unique_App_Base_Version="29"
+	if [ "$Unique_App_Base_Version" != "" ]; then
+		Unique_App_Folder_Name="$Unique_App_Base_Name-$Unique_App_Base_Version" #=> UNIQUE_APP_FOLDER_NAME
+	else
+		Unique_App_Folder_Name="$Unique_App_Base_Name" #=> UNIQUE_APP_FOLDER_NAME
+	fi
 	# GOOD: ex-app-16, exapp-16 | BAD: Ex&app-16, ExApp 16...
 	# 
 	# Unique_App_Base_Name - the program's base name.
@@ -78,24 +83,14 @@ Info_Category="Other"
  # Specify the compatibility of the program, not the installation package!
 Info_Platform="Linux / FreeBSD - Chimbalix, Debian 7+, Fedora 20+ and more..." # (Target App compatibility, not the script)
 Info_Installed_Size="~1 MiB"
-Info_Licensing="Freeware - Open Source (MIT)
-   Other Licensing Examples:
-    Freeware - Proprietary (EULA, Please read \"EULA-example.txt\")
-    Trialware - 30 days free, Proprietary (Other License Name)"
+Info_Licensing="Freeware - Open Source (MIT)\n   Other Licensing Examples:\n    Freeware - Proprietary (EULA, Please read \"EULA-example.txt\")\n    Trialware - 30 days free, Proprietary (Other License Name)"
 Info_Maintainer="Chimbal (Андрей Цымбалов)" # Package creator
 Info_Developer="Chimbal (Андрей Цымбалов)"  # Software developer
-Info_URL="https://github.com/Shedou/Installer-SH
-       https://overclockers.ru/blog/Hard-Workshop"
+Info_URL="https://github.com/Shedou/Installer-SH\n       https://overclockers.ru/blog/Hard-Workshop"
 
  # Use this description if there is no suitable localization file.
  # WARNING! The maximum number of characters available for description is 100x11
-Info_Description_Default="\
-  Architectures (multi): x86/x86_64/amd64/aarch64/armv7l/armv6l/arm64/arm/armv6/armv7
-  1) This universal installer (short description):
-     - Linux and FreeBSD of various architectures are supported.
-     - Suitable for installation on stand-alone PCs without Internet access.
-     - Packing program files into tar.xz (best compatibility) and 7-Zip (best compression) formats.
-  2) Check the current \"installer.sh\" file to configure the installation package."
+Info_Description_Default="  Architectures (multi): x86/x86_64/amd64/aarch64/armv7l/armv6l/arm64/arm/armv6/armv7\n  1) This universal installer (short description):\n     - Linux and FreeBSD of various architectures are supported.\n     - Suitable for installation on stand-alone PCs without Internet access.\n     - Packing program files into tar.xz (best compatibility) and 7-Zip (best compression) formats.\n  2) Check the current \"installer.sh\" file to configure the installation package."
 
  ### ------------------------ ###
  ### Basic Menu File Settings ###
@@ -365,7 +360,7 @@ function _PACK_ARCHIVES() { # Localization CANNOT be used here because the "_SET
 	System_Files="$Path_Installer_Data/system_files"
 	
 	function check_file() {
-		local CurrentDateAndTime="$(date "+%Y-%m-%d_%H-%M-%S")"
+		local CurrentDateAndTime=""; CurrentDateAndTime="$(date "+%Y-%m-%d_%H-%M-%S")"
 		local target_file="$1"
 		if [ -e "$target_file" ]; then
 			echo -e "The archive already exists: $target_file"
@@ -382,8 +377,8 @@ function _PACK_ARCHIVES() { # Localization CANNOT be used here because the "_SET
 	function _pack_archive() {
 		local Name_File="$1"
 		local DSize="$2"
-		local Name_File_Target="$(basename "$3")"
-		local Name_File_Target_full="$3"
+		local Name_File_Target=""; Name_File_Target="$(basename "$3")"
+		local Name_File_Target_full=""; Name_File_Target_full="$3"
 		local temp_pwd="$PWD"
 		
 		if [ "$Archive_Format" == "SZip" ]; then
@@ -400,10 +395,18 @@ function _PACK_ARCHIVES() { # Localization CANNOT be used here because the "_SET
 				check_file "$Name_File_Target_full"
 				cd "$Name_File" || exit
 				if tar -cf ../"$Name_File_Target" -I "xz -9 --lzma2=dict=$DSize"M -- *; then
-					echo -e "\n $Name_File_Target - OK"
+					if [ "$MODE_SILENT" == "false" ]; then
+						echo -e "\n $Name_File_Target - OK"
+					fi
 				else
 					echo -e "\n BAD, Try with simple tar command..."
-					tar -cJf ../"$Name_File_Target" -- *
+					if tar -cJf ../"$Name_File_Target" -- *; then
+						if [ "$MODE_SILENT" == "false" ]; then
+							echo -e "\n $Name_File_Target - OK (Simple tar command)"
+						fi
+					else
+					 	echo -e "PACK_ARCHIVES_ERROR"
+					fi
 				fi
 			fi
 		fi
@@ -434,8 +437,11 @@ function _PACK_ARCHIVES() { # Localization CANNOT be used here because the "_SET
 	_pack_archive "$Program_Files" "$Dictionary_Size_Program_Files" "$Archive_Program_Files"
 	_pack_archive "$System_Files" "$Dictionary_Size_System_Files" "$Archive_System_Files"
 	
-	echo -e "\n\n Pause..."
-	read -r pause; exit
+	if [ "$MODE_SILENT" == "false" ]; then
+		echo -e "\n\n Pause..."
+		read -r pause
+	fi
+	exit
 }
 
 function _TAR_PACK() { # Localization CANNOT be used here because the "_SET_LOCALE" function is not loaded yet!
@@ -451,26 +457,27 @@ function _TAR_PACK() { # Localization CANNOT be used here because the "_SET_LOCA
 		else tar --owner=ish --group=ish -cf "$TP_OutputFile" "$TP_InputDirName"; fi
 		echo -e "Distributable archive created:\n\n $Path_To_Script.tar\n\n COMPLETED"
 		cd "$temp_pwd" || exit
-		read -r pause; exit
 	else
 		echo -e "File already exists!\n\n $TP_OutputFile\n\n !!! WARNING !!!"
 		cd "$temp_pwd" || exit
-		read -r pause; exit
 	fi
+	if [ "$MODE_SILENT" == "false" ]; then read -r pause; fi
+	exit
 }
 
 function _CLEAN() { # Localization CANNOT be used here because the "_SET_LOCALE" function is not loaded yet!
 	
 	function _CLEAN_FILE() {
 		CleanFileName="$1"
-		echo "Removing: $CleanFileName"
+		if [ "$MODE_SILENT" == "false" ]; then echo "Removing: $CleanFileName"; fi
 		if [ -e "$CleanFileName" ]; then rm -rf "$CleanFileName"
-		else echo " Skip (not found): $CleanFileName"; fi
+		else if [ "$MODE_SILENT" == "false" ]; then echo " Skip (not found): $CleanFileName"; fi; fi
 	}
-	
-	echo -e " Removes unnecessary files and directories.\n USE ONLY AFTER COMPLETING AND TESTING THE PACKAGE.\n \"y\" to delete..."
-	read -r cleaning_confirmation
-	if [ "$cleaning_confirmation" == "y" ] || [ "$cleaning_confirmation" == "yes" ]; then
+	if [ "$MODE_SILENT" == "false" ]; then
+		echo -e " Removes unnecessary files and directories.\n USE ONLY AFTER COMPLETING AND TESTING THE PACKAGE.\n \"y\" to delete..."
+		read -r cleaning_confirmation
+	fi
+	if [ "$cleaning_confirmation" == "y" ] || [ "$cleaning_confirmation" == "yes" ] || [ "$MODE_SILENT" == "true" ]; then
 		_CLEAN_FILE "$Path_To_Script/EULA-example.txt"
 		_CLEAN_FILE "$Path_To_Script/Menu-Categories.ods"
 		_CLEAN_FILE "$Path_To_Script/for-test-batch-install.sh"
@@ -511,14 +518,17 @@ function _CLEAN() { # Localization CANNOT be used here because the "_SET_LOCALE"
 			_CLEAN_FILE "$Path_Installer_Data/tools/7zip"
 		fi
 		
-		echo -e "\n Complete..."
-		read -r pause
-		if [ "$MODE_TARPACK" == "true" ]; then _TAR_PACK
-		else exit; fi
+		if [ "$MODE_SILENT" == "false" ]; then
+			echo -e "\n Complete..."
+			read -r pause
+		fi
+		if [ "$MODE_TARPACK" == "true" ]; then _TAR_PACK; else exit; fi
 	else
 		echo "Abort"
-		echo -e "\n Pause..."
-		read -r pause
+		if [ "$MODE_SILENT" == "false" ]; then
+			echo -e "\n Pause..."
+			read -r pause
+		fi
 		exit
 	fi
 }

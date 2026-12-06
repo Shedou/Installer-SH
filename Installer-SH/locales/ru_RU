@@ -5,13 +5,7 @@ Current_Locale="RU Русский"
 
 # Localization:
 
-Info_Description="\
-  Архитектуры (multi): x86/x86_64/amd64/aarch64/armv7l/armv6l/arm64/arm/armv6/armv7
-  1) Этот установщик (краткое описание):
-     - Поддерживаются Linux и FreeBSD различных архитектур.
-     - Подходит для установки на автономные ПК без доступа в Интернет.
-     - Упаковка программных файлов в форматы tar.xz (лучшая совместимость) и 7-Zip.
-  2) Проверьте текущий файл \"installer.sh\", чтобы настроить установочный пакет."
+Info_Description="  Архитектуры (multi): x86/x86_64/amd64/aarch64/armv7l/armv6l/arm64/arm/armv6/armv7\n  1) Этот установщик (краткое описание):\n     - Поддерживаются Linux и FreeBSD различных архитектур.\n     - Подходит для установки на автономные ПК без доступа в Интернет.\n     - Упаковка программных файлов в форматы tar.xz (лучшая совместимость) и 7-Zip.\n  2) Проверьте текущий файл \"installer.sh\", чтобы настроить установочный пакет."
 
 Str_ERROR="${Font_Bold}${Font_Red}ОШИБКА${Font_Reset_Color}${Font_Reset}"
 Str_ATTENTION="${Font_Bold}${Font_Yellow}ВНИМАНИЕ${Font_Reset_Color}${Font_Reset}"
